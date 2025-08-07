@@ -1,0 +1,55 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ObjectPool<T> where T : MonoBehaviour
+{
+    private T _prefab;
+    private Transform _conteiner;
+    private Stack<T> _pool;
+
+    public ObjectPool(T prefab, int objectCount, Transform container)
+    {
+        _prefab = prefab;
+        _conteiner = container;
+
+        InitPool(objectCount);
+    }
+
+    public T Get()
+    {
+        if (_pool.TryPop(out var element))
+        {
+            element.gameObject.SetActive(true);
+
+            return element;
+        }
+
+        return CreateObject();
+    }
+
+    public void Release(T obj)
+    {
+        obj.gameObject.SetActive(false);
+        _pool.Push(obj);
+    }
+
+    private void InitPool(int count)
+    {
+        _pool = new Stack<T>();
+
+        for (int i = 0; i < count; i++)
+        {
+            T obj = CreateObject();
+        }
+    }
+
+    private T CreateObject(bool isActiveByDefault = false)
+    {
+        var newObject = Object.Instantiate(_prefab, _conteiner);
+
+        newObject.gameObject.SetActive(isActiveByDefault);
+        _pool.Push(newObject);
+
+        return newObject;
+    }
+}
